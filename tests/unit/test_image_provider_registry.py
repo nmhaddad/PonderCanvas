@@ -28,13 +28,6 @@ class TestRegistryLookup:
 
 
 class TestUnimplementedProviderStubs:
-    def test_openai_generate_raises_not_implemented_with_informative_message(self):
-        provider = OpenAIImageProvider(model_id="m", api_key="k")
-        with pytest.raises(
-            NotImplementedError, match="OpenAI image provider is not yet implemented"
-        ):
-            provider.generate("a prompt", [])
-
     def test_stability_generate_raises_not_implemented_with_informative_message(self):
         provider = StabilityImageProvider(model_id="m", api_key="k")
         with pytest.raises(

@@ -48,9 +48,10 @@ Both the **chat model** (drives the agent's tool-calling reasoning) and the **im
 | | Gemini | OpenAI | Anthropic | Stability |
 |---|---|---|---|---|
 | Chat model | native ADK `Gemini` | via LiteLLM | via LiteLLM | — |
-| Image model | implemented | not yet implemented | — | not yet implemented |
+| Image model | implemented | implemented | — | not yet implemented |
 
-Selecting `openai`/`stability` as the image provider fails loudly with `NotImplementedError` rather than silently falling back — the seam (`ImageProvider` in `providers/image/base.py`, registered in `providers/image/registry.py`) is ready for a real implementation once there's a key to test against.
+OpenAI uses the Images API for generation and reference edits. It returns no interaction ID.
+Selecting Stability still raises `NotImplementedError`.
 
 ## Extending providers
 
@@ -65,7 +66,7 @@ src/pondercanvas/
 ├── schemas/           GenerationBrief, GroundingResult, EvaluationResult, RunTrace (Pydantic)
 ├── providers/
 │   ├── chat/          build_chat_model(): Gemini natively, others via LiteLLM
-│   ├── image/         ImageProvider interface + registry (Gemini implemented, others stubbed)
+│   ├── image/         ImageProvider interface + registry (Gemini and OpenAI implemented)
 │   ├── structured/     GeminiStructuredVisionProvider (extraction + evaluation)
 │   ├── scoring/         SiglipScorer: optional image/prompt similarity signal blended into evaluation
 │   └── search/         Gemini Google Search grounding + Unsplash reference photos

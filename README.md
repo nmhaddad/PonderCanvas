@@ -46,7 +46,7 @@ User prompt + reference images
    RunTrace (final image + per-iteration scores/feedback) → Gradio UI
 ```
 
-Refinement edits the previous image rather than re-rolling from scratch — every iteration after the first continues the model's own prior generation via the Gemini Interactions API's `previous_interaction_id`, so a fix to one flaw doesn't undo everything else. Extraction and evaluation always use Gemini regardless of your chosen chat/image provider.
+With Gemini, refinement edits the previous image rather than re-rolling from scratch — every iteration after the first continues the model's own prior generation via the Gemini Interactions API's `previous_interaction_id`, so a fix to one flaw doesn't undo everything else. Extraction and evaluation always use Gemini regardless of your chosen chat/image provider.
 
 See **[docs/architecture.md](docs/architecture.md)** for the full breakdown: the three refinement modes (`fast`/`thinking`/`instant`), how chat/image providers are swapped and extended, and the project layout.
 
@@ -93,10 +93,22 @@ PONDERCANVAS_RUN_LIVE_TESTS=1 uv run pytest -m live   # end-to-end against real 
 
 The offline suite (`tests/unit/`, `tests/integration_offline/`, `tests/ui/`) mocks every external call — Gemini's client, LiteLLM, `requests` — including full `Workflow` graph executions driven by scripted fake models in `tests/fixtures/fake_llm.py`. Nothing in it needs credentials or a network connection. Live tests (`tests/live/`) are skipped by default and only run when explicitly opted into via the marker and env var above.
 
+## OpenAI image generation
+
+Set `PONDERCANVAS_IMAGE_PROVIDER=openai`, `PONDERCANVAS_IMAGE_MODEL_ID=gpt-image-2` and
+`PONDERCANVAS_OPENAI_API_KEY` in your environment. Choose `PONDERCANVAS_ASPECT_RATIO`
+from `1:1`, `3:2` or `2:3`. The default provider remains Gemini.
+
+The [Images API](https://developers.openai.com/api/docs/guides/image-generation)
+receives the prompt and any reference photos, including those retrieved during research.
+Use PNG, JPEG or WebP references. Each refinement is a new request with the updated
+prompt and references. There is no Gemini interaction history for this provider.
+Use instant mode for a single image request. Extraction and evaluation still use Gemini.
+
 ## Known limitations
 
 - Local, single-process, single-user: settings live in server-side memory per browser session, not persisted to disk.
-- OpenAI and Stability image providers are stubbed (raise `NotImplementedError`), pending API keys to implement and test against.
+- The Stability image provider is still a stub and raises `NotImplementedError`.
 
 ## References
 
